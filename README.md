@@ -1,6 +1,6 @@
 # TN & Central Government Exam Eligibility Checker
 
-A full-stack Java web application that helps aspirants check their eligibility across **230+ Tamil Nadu State and Central Government examinations** (TNPSC, TNUSRB, UPSC, SSC, RRB, IBPS/SBI, etc.) based on age, category reservation, educational qualification, domicile, and special criteria.
+A full-stack Java web application that helps aspirants check their eligibility across **230+ Tamil Nadu State and Central Government examinations** (TNPSC, TNUSRB, UPSC, SSC, RRB, IBPS/SBI, etc.) based on age, reservation category, educational qualification, domicile, and special criteria.
 
 **Repository:** https://github.com/christofer1610/Exam-Eligibility-checker
 
@@ -8,7 +8,7 @@ A full-stack Java web application that helps aspirants check their eligibility a
 
 ## Key Features
 
-- **Check My Eligibility (5-Step Wizard):** Evaluates a candidate's complete profile against all database exams and categorizes results into *Eligible*, *Possibly Eligible*, and *Not Eligible* with exact reasons.
+- **Check My Eligibility (5-Step Wizard):** Evaluates a candidate's profile against all database exams and categorizes results into *Eligible*, *Possibly Eligible*, and *Not Eligible* with exact reasons.
 - **Single Exam Check:** Instant eligibility verification against a specific target examination with category-wise age relaxation rules.
 - **Browse All Exams:** Searchable, multi-filter exam catalog (keyword, qualification, candidate age, reservation category, Central/State, state, department, notification status).
 - **Admin Management Console:** Session-protected dashboard to add, edit, and delete examination rules in MySQL.
@@ -41,24 +41,26 @@ A full-stack Java web application that helps aspirants check their eligibility a
 | `src/main/resources/application.properties` | Port (`${PORT:8080}`) and Thymeleaf configuration |
 | `database.sql` | MySQL schema and 230+ exam seed records |
 | `pom.xml` | Maven dependencies and Spring Boot build configuration |
-| `Dockerfile` & `render.yaml` | Cloud container deployment configuration |
+| `Dockerfile` | Container build for cloud deployment |
 
 ---
 
 ## How to Run
 
-### Local Setup
-1. Ensure MySQL 8.0+ is running locally (import `database.sql` or let `DatabaseInitializer` seed it automatically).
-2. Run with Maven or the launch script:
+### Run Locally
+1. Ensure **Java 17+**, **Maven**, and **MySQL 8.0+** are installed and MySQL is running.
+2. Create/seed the database by importing `database.sql` (or let `DatabaseInitializer` create and seed the tables automatically if the target database exists and is empty).
+3. Configure database credentials if needed using environment variables (`DB_URL`, `DB_USER`, `DB_PASSWORD`).
+4. Start the application:
    ```powershell
    mvn spring-boot:run
    ```
-3. Open `http://localhost:8080/` in your browser.
+5. Open `http://localhost:8080/` in your browser.
 
-### Cloud Deployment (Railway / Render)
-- Connect this GitHub repository using `Dockerfile`.
-- Set database environment variables (`MYSQL_URL`, or `DB_URL`, `DB_USER`, `DB_PASSWORD`).
-- On first boot, `DatabaseInitializer` creates the schema and seeds all exams automatically.
+### Deploy to Cloud (Railway / Render)
+1. Connect this GitHub repository using `Dockerfile`.
+2. Attach a managed **MySQL** database and set `MYSQL_URL` (or `DB_URL`, `DB_USER`, `DB_PASSWORD`).
+3. On first startup, `DatabaseInitializer` automatically creates the schema and seeds all exams from `database.sql`.
 
 ### Default Admin Login
 - **URL:** `/admin/login`

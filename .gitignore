@@ -8,9 +8,12 @@ cookies.txt
 .DS_Store
 Thumbs.db
 
-# Extra local/legacy files not part of the Spring Boot deployment
+# Local-only scripts, legacy files, and unrelated practice files
+run.bat
+render.yaml
+.dockerignore
+start-tomcat.bat
+src/main/webapp/
 JavaInterviewPrograms.java
 SQLPractice.sql
 INTERVIEW_PRACTICE_PACK.md
-start-tomcat.bat
-src/main/webapp/
