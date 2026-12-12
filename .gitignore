@@ -7,3 +7,10 @@ cookies.txt
 2030-01-01
 .DS_Store
 Thumbs.db
+
+# Extra local/legacy files not part of the Spring Boot deployment
+JavaInterviewPrograms.java
+SQLPractice.sql
+INTERVIEW_PRACTICE_PACK.md
+start-tomcat.bat
+src/main/webapp/
