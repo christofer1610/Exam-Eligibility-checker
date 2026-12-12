@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check My Eligibility | Multi-Step Wizard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Header Navigation (Dark Navy) -->
+    <nav class="navbar" aria-label="Main Navigation">
+        <div class="navbar-container">
+            <a th:href="@{/}" class="navbar-brand">
+                <div class="navbar-logo-icon">GOV</div>
+                <div class="navbar-brand-text">
+                    <span class="navbar-title">Govt Exam Eligibility Checker</span>
+                    <span class="navbar-subtitle">National &amp; State Recruitment Portal</span>
+                </div>
+            </a>
+            <ul class="navbar-nav">
+                <li><a th:href="@{/}" class="nav-link">🏠 Home</a></li>
+                <li><a th:href="@{/available-exams}" class="nav-link">🏛️ Browse All Exams</a></li>
+                <li><a th:href="@{/check-my-eligibility}" class="nav-link active">🎯 Check My Eligibility</a></li>
+                <li><a th:href="@{/check-eligibility}" class="nav-link">📋 Single Exam Check</a></li>
+                <li>
+                    <button type="button" class="nav-link nav-btn-saved" onclick="openSavedDrawer()">
+                        ⭐ Saved (<span id="navSavedCount">0</span>)
+                    </button>
+                </li>
+                <li><a th:href="@{/admin/login}" class="nav-link nav-btn-admin">🔒 Admin Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container">
+
+        <div class="wizard-card">
+            
+            <!-- Wizard Header -->
+            <div class="wizard-header">
+                <div class="hero-pill-badge" style="background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); color: #ffffff; margin-bottom: 0.8rem;">
+                    🎯 Multi-Exam Eligibility Engine
+                </div>
+                <h1 class="wizard-title">Check My Government Exam Eligibility</h1>
+                <p class="wizard-subtitle">
+                    Complete the 4 simple steps below to automatically evaluate your eligibility across 230+ Central and State exams.
+                </p>
+            </div>
+
+            <!-- Progress Indicator Bar -->
+            <div class="wizard-progress-bar-wrap">
+                <div class="wizard-steps">
+                    <div class="wizard-progress-fill" id="wizardProgressFill"></div>
+                    
+                    <div class="wizard-step-node active" id="stepNode1" onclick="goToStep(1)">
+                        <div class="wizard-step-circle">1</div>
+                        <span class="wizard-step-label">Personal</span>
+                    </div>
+
+                    <div class="wizard-step-node" id="stepNode2" onclick="goToStep(2)">
+                        <div class="wizard-step-circle">2</div>
+                        <span class="wizard-step-label">Education</span>
+                    </div>
+
+                    <div class="wizard-step-node" id="stepNode3" onclick="goToStep(3)">
+                        <div class="wizard-step-circle">3</div>
+                        <span class="wizard-step-label">Category</span>
+                    </div>
+
+                    <div class="wizard-step-node" id="stepNode4" onclick="goToStep(4)">
+                        <div class="wizard-step-circle">4</div>
+                        <span class="wizard-step-label">Skills</span>
+                    </div>
+
+                    <div class="wizard-step-node" id="stepNode5" onclick="goToStep(5)">
+                        <div class="wizard-step-circle">5</div>
+                        <span class="wizard-step-label">Review</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Body -->
+            <form th:action="@{/check-my-eligibility}" method="POST" id="eligibilityWizardForm" novalidate onsubmit="return validateAllStepsBeforeSubmit()">
+
+                <div class="wizard-body">
+
+                    <!-- ========================================== -->
+                    <!-- STEP 1: PERSONAL DETAILS                   -->
+                    <!-- ========================================== -->
+                    <div class="wizard-step-pane active" id="paneStep1">
+                        <h2 style="font-size: 1.35rem; color: var(--brand-navy-dark); margin-bottom: 1.2rem;">
+                            👤 Step 1: Personal &amp; Domicile Details
+                        </h2>
+
+                        <div class="form-group">
+                            <label for="name" class="form-label">Full Name <span style="color:red;">*</span></label>
+                            <input type="text" id="name" name="name" class="form-control"
+                                   placeholder="e.g. Anand Kumar" required>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="dob" class="form-label">Date of Birth <span style="color:red;">*</span></label>
+                                <input type="date" id="dob" name="dob" class="form-control" required
+                                       onchange="updateCalculatedAge(this.value)">
+                                <div class="form-hint">Used to evaluate age exactly on official cutoff reference dates.</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="age" class="form-label">Calculated Age (Years)</label>
+                                <input type="number" id="age" name="age" class="form-control"
+                                       placeholder="e.g. 23" min="10" max="80">
+                                <div class="form-hint">Auto-calculated or manually specified.</div>
+                            </div>
+                        </div>
+
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label for="gender" class="form-label">Gender <span style="color:red;">*</span></label>
+                                <select id="gender" name="gender" class="form-select" required>
+                                    <option value="Male" selected>Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Transgender">Transgender / Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="state" class="form-label">Current State <span style="color:red;">*</span></label>
+                                <select id="state" name="state" class="form-select" required>
+                                    <option value="Tamil Nadu" selected>Tamil Nadu</option>
+                                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                    <option value="Telangana">Telangana</option>
+                                    <option value="Karnataka">Karnataka</option>
+                                    <option value="Kerala">Kerala</option>
+                                    <option value="Maharashtra">Maharashtra</option>
+                                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="West Bengal">West Bengal</option>
+                                    <option value="Rajasthan">Rajasthan</option>
+                                    <option value="Other">Other State / UT</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="domicile" class="form-label">State Domicile <span style="color:red;">*</span></label>
+                                <select id="domicile" name="domicile" class="form-select" required>
+                                    <option value="Tamil Nadu" selected>Tamil Nadu (Native)</option>
+                                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                    <option value="Telangana">Telangana</option>
+                                    <option value="Karnataka">Karnataka</option>
+                                    <option value="Kerala">Kerala</option>
+                                    <option value="Maharashtra">Maharashtra</option>
+                                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="Other">Other State / UT</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========================================== -->
+                    <!-- STEP 2: EDUCATIONAL QUALIFICATIONS         -->
+                    <!-- ========================================== -->
+                    <div class="wizard-step-pane" id="paneStep2">
+                        <h2 style="font-size: 1.35rem; color: var(--brand-navy-dark); margin-bottom: 1.2rem;">
+                            🎓 Step 2: Educational Qualifications
+                        </h2>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="educationLevel" class="form-label">Highest Education Level <span style="color:red;">*</span></label>
+                                <select id="educationLevel" name="educationLevel" class="form-select" required>
+                                    <option value="10th">10th Pass (SSLC / Matriculation)</option>
+                                    <option value="12th">12th Pass (HSC / Intermediate)</option>
+                                    <option value="Diploma">Diploma (Polytechnic / Technical)</option>
+                                    <option value="UG Degree" selected>UG Degree (B.E, B.Tech, B.Sc, B.Com, B.A)</option>
+                                    <option value="PG Degree">PG Degree (M.E, M.Tech, M.Sc, M.Com, M.A, MBA, MCA)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="degreeAndStream" class="form-label">Degree &amp; Specialization Stream <span style="color:red;">*</span></label>
+                                <select id="degreeAndStream" name="degreeAndStream" class="form-select" required>
+                                    <option value="Engineering & Technology">Engineering &amp; Technology (B.E / B.Tech / Diploma)</option>
+                                    <option value="Science & Mathematics">Science &amp; Mathematics (B.Sc / M.Sc)</option>
+                                    <option value="Commerce & Accounting">Commerce &amp; Accounting (B.Com / M.Com)</option>
+                                    <option value="Arts & Humanities">Arts &amp; Humanities (B.A / M.A)</option>
+                                    <option value="Medicine & Healthcare">Medicine &amp; Healthcare (MBBS / Nursing / B.Pharm)</option>
+                                    <option value="Law & Legal Studies">Law &amp; Legal Studies (LL.B / LL.M)</option>
+                                    <option value="General / Any Stream" selected>General / Any Recognized Stream</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="percentage" class="form-label">Percentage / CGPA Equivalent</label>
+                                <input type="number" id="percentage" name="percentage" class="form-control"
+                                       placeholder="e.g. 74.5 or 8.2 CGPA" step="any" min="0" max="100">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="passingYear" class="form-label">Year of Passing</label>
+                                <input type="number" id="passingYear" name="passingYear" class="form-control"
+                                       placeholder="e.g. 2024" min="1960" max="2035">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========================================== -->
+                    <!-- STEP 3: CATEGORY & RESERVATION             -->
+                    <!-- ========================================== -->
+                    <div class="wizard-step-pane" id="paneStep3">
+                        <h2 style="font-size: 1.35rem; color: var(--brand-navy-dark); margin-bottom: 1.2rem;">
+                            ⚖️ Step 3: Category &amp; Reservation Quota
+                        </h2>
+
+                        <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.5rem;">
+                            Government recruitment exams provide age relaxations and separate cut-off quotas depending on category.
+                        </p>
+
+                        <div class="form-group">
+                            <label for="category" class="form-label">Select Your Category / Quota <span style="color:red;">*</span></label>
+                            <select id="category" name="category" class="form-select" required onchange="showCategoryAdvice(this.value)">
+                                <option value="General" selected>General / Unreserved (UR)</option>
+                                <option value="EWS">EWS (Economically Weaker Section)</option>
+                                <option value="OBC">OBC (Other Backward Classes - Non-Creamy Layer)</option>
+                                <option value="BC">BC (Backward Classes - Tamil Nadu Quota)</option>
+                                <option value="MBC">MBC / DNC (Most Backward Classes)</option>
+                                <option value="SC">SC (Scheduled Caste)</option>
+                                <option value="ST">ST (Scheduled Tribe)</option>
+                                <option value="PwBD">PwBD (Persons with Benchmark Disabilities)</option>
+                                <option value="Ex-serviceman">Ex-Serviceman (ESM)</option>
+                            </select>
+                        </div>
+
+                        <!-- Dynamic Category Relaxation Preview Box -->
+                        <div id="categoryAdviceBox" class="reason-box-styled success" style="margin-top: 1.2rem;">
+                            <strong>ℹ️ Category Rule:</strong>
+                            <span id="categoryAdviceText">Standard upper age limits apply for General / Unreserved category candidates.</span>
+                        </div>
+                    </div>
+
+                    <!-- ========================================== -->
+                    <!-- STEP 4: SKILLS & SPECIAL CRITERIA          -->
+                    <!-- ========================================== -->
+                    <div class="wizard-step-pane" id="paneStep4">
+                        <h2 style="font-size: 1.35rem; color: var(--brand-navy-dark); margin-bottom: 1.2rem;">
+                            🛠️ Step 4: Skills, Preferences &amp; Physical Standards
+                        </h2>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="typingSkill" class="form-label">Typing Skill Certification</label>
+                                <select id="typingSkill" name="typingSkill" class="form-select">
+                                    <option value="None" selected>None / No Formal Certificate</option>
+                                    <option value="English Lower">English Typewriting (Lower)</option>
+                                    <option value="English Higher">English Typewriting (Higher)</option>
+                                    <option value="Tamil Lower">Tamil Typewriting (Lower)</option>
+                                    <option value="Tamil Higher">Tamil Typewriting (Higher)</option>
+                                    <option value="Both Higher">Both Tamil &amp; English (Higher)</option>
+                                </select>
+                                <div class="form-hint">Relevant for Clerical &amp; Typist cadre posts (e.g. TNPSC Group 4).</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="drivingLicense" class="form-label">Driving Licence</label>
+                                <select id="drivingLicense" name="drivingLicense" class="form-select">
+                                    <option value="None" selected>None</option>
+                                    <option value="Two-Wheeler">Two-Wheeler with Gear</option>
+                                    <option value="Light Motor Vehicle (LMV)">Light Motor Vehicle (LMV)</option>
+                                    <option value="Heavy Motor Vehicle (HMV)">Heavy Motor Vehicle (HMV)</option>
+                                </select>
+                                <div class="form-hint">Relevant for transport &amp; field positions.</div>
+                            </div>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="languagesKnown" class="form-label">Languages Known</label>
+                                <input type="text" id="languagesKnown" name="languagesKnown" class="form-control"
+                                       value="Tamil, English" placeholder="e.g. Tamil, English, Hindi">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="experienceYears" class="form-label">Total Work Experience (Years)</label>
+                                <input type="number" id="experienceYears" name="experienceYears" class="form-control"
+                                       value="0" min="0" max="40">
+                            </div>
+                        </div>
+
+                        <!-- Physical measurements block -->
+                        <div style="background: var(--bg-surface-alt); padding: 1.4rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin-top: 1.2rem;">
+                            <label class="form-label" style="margin-bottom: 0.6rem;">
+                                🏃 Physical Standards (Only for Police / Defence / Uniformed Posts)
+                            </label>
+                            <div class="form-row-2">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label for="heightCm" class="form-label" style="font-size: 0.82rem;">Height (cm)</label>
+                                    <input type="number" id="heightCm" name="heightCm" class="form-control"
+                                           placeholder="e.g. 172" min="50" max="250">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label for="chestCm" class="form-label" style="font-size: 0.82rem;">Chest (cm, Normal)</label>
+                                    <input type="number" id="chestCm" name="chestCm" class="form-control"
+                                           placeholder="e.g. 84" min="40" max="200">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========================================== -->
+                    <!-- STEP 5: REVIEW & SUBMIT                    -->
+                    <!-- ========================================== -->
+                    <div class="wizard-step-pane" id="paneStep5">
+                        <h2 style="font-size: 1.35rem; color: var(--brand-navy-dark); margin-bottom: 1.2rem;">
+                            📋 Step 5: Review Profile &amp; Evaluate
+                        </h2>
+
+                        <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.5rem;">
+                            Please verify your profile details before running the multi-exam eligibility evaluator.
+                        </p>
+
+                        <div class="detail-list" style="margin-bottom: 1.5rem;">
+                            <div class="detail-item">
+                                <span class="detail-label">Full Name</span>
+                                <span id="revName" class="detail-value">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">DOB / Age</span>
+                                <span id="revAge" class="detail-value" style="color: var(--brand-blue);">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Category Quota</span>
+                                <span id="revCategory" class="detail-value" style="color: var(--brand-saffron);">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Domicile</span>
+                                <span id="revDomicile" class="detail-value">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Education</span>
+                                <span id="revEducation" class="detail-value">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Typing / Driving</span>
+                                <span id="revSkills" class="detail-value">-</span>
+                            </div>
+                        </div>
+
+                        <div class="reason-box-styled success" style="margin-top: 1rem;">
+                            <strong>Ready to Evaluate:</strong> The engine will compare your exact qualifications, category relaxations, and domicile against all 230+ Central and State exams in the database.
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Wizard Navigation Footer -->
+                <div class="wizard-footer">
+                    <button type="button" class="btn btn-secondary" id="btnPrev" onclick="prevStep()" style="visibility: hidden;">
+                        &larr; Previous Step
+                    </button>
+                    
+                    <button type="button" class="btn btn-primary" id="btnNext" onclick="nextStep()">
+                        Next Step &rarr;
+                    </button>
+
+                    <button type="submit" class="btn btn-teal btn-lg" id="btnSubmit" style="display: none; padding: 0.9rem 2.4rem;">
+                        🚀 Evaluate Eligibility Across All Exams
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div>
+                <div class="footer-brand-title">🏛️ Govt Exam Eligibility Checker Portal</div>
+                <p class="footer-desc">
+                    National &amp; State Recruitment eligibility evaluator assisting Indian students and aspirants across all recruitment boards.
+                </p>
+            </div>
+            <div>
+                <div class="footer-col-title">Quick Links</div>
+                <ul class="footer-links">
+                    <li><a th:href="@{/}">Portal Home</a></li>
+                    <li><a th:href="@{/available-exams}">Browse All Exams</a></li>
+                    <li><a th:href="@{/check-my-eligibility}">Check My Eligibility</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Recruitment Commissions</div>
+                <ul class="footer-links">
+                    <li><a href="https://www.tnpsc.gov.in/" target="_blank" rel="noopener">TNPSC Portal &nearr;</a></li>
+                    <li><a href="https://upsc.gov.in/" target="_blank" rel="noopener">UPSC Central &nearr;</a></li>
+                    <li><a href="https://ssc.gov.in/" target="_blank" rel="noopener">SSC Commission &nearr;</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Administration</div>
+                <ul class="footer-links">
+                    <li><a th:href="@{/admin/login}">Staff / Admin Login</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Government Exam Eligibility Checker Portal. Built with Spring Boot 3.3, Undertow &amp; MySQL.</p>
+        </div>
+    </footer>
+
+    <!-- Wizard Multi-Step Script -->
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+
+        function updateCalculatedAge(dobVal) {
+            if (!dobVal) return;
+            const dob = new Date(dobVal);
+            const today = new Date();
+            let age = today.getFullYear() - dob.getFullYear();
+            const m = today.getMonth() - dob.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+                age--;
+            }
+            if (age >= 0) {
+                document.getElementById('age').value = age;
+            }
+        }
+
+        function showCategoryAdvice(cat) {
+            const adviceBox = document.getElementById('categoryAdviceText');
+            if (cat === 'OBC' || cat === 'BC' || cat === 'MBC') {
+                adviceBox.innerText = 'OBC / BC / MBC candidates generally receive +3 to +5 years upper age relaxation over General limit.';
+            } else if (cat === 'SC' || cat === 'ST') {
+                adviceBox.innerText = 'SC / ST candidates generally receive +5 years upper age relaxation and relaxed qualifying cutoffs.';
+            } else if (cat === 'PwBD') {
+                adviceBox.innerText = 'Persons with Benchmark Disabilities (PwBD) receive +10 years upper age relaxation across central/state notifications.';
+            } else if (cat === 'Ex-serviceman') {
+                adviceBox.innerText = 'Ex-Servicemen receive age relaxation equivalent to length of service rendered plus 3 years.';
+            } else if (cat === 'EWS') {
+                adviceBox.innerText = 'EWS quota candidates are evaluated under general age limits with distinct 10% vacancy allocation.';
+            } else {
+                adviceBox.innerText = 'Standard upper age limits apply for General / Unreserved category candidates.';
+            }
+        }
+
+        function populateReviewPane() {
+            document.getElementById('revName').innerText = document.getElementById('name').value || 'Student Applicant';
+            const ageVal = document.getElementById('age').value;
+            const dobVal = document.getElementById('dob').value;
+            document.getElementById('revAge').innerText = (ageVal ? ageVal + ' Years' : 'Calculated per cut-off') + (dobVal ? ' (DOB: ' + dobVal + ')' : '');
+            document.getElementById('revCategory').innerText = document.getElementById('category').value;
+            document.getElementById('revDomicile').innerText = document.getElementById('domicile').value;
+            document.getElementById('revEducation').innerText = document.getElementById('educationLevel').value + ' - ' + document.getElementById('degreeAndStream').value;
+            
+            const typing = document.getElementById('typingSkill').value;
+            const dl = document.getElementById('drivingLicense').value;
+            document.getElementById('revSkills').innerText = 'Typing: ' + typing + ' | DL: ' + dl;
+        }
+
+        function validateStep(step) {
+            if (step === 1) {
+                const name = document.getElementById('name').value.trim();
+                const dob = document.getElementById('dob').value;
+                if (!name) {
+                    if (currentStep !== 1) { currentStep = 1; updateWizardUI(); }
+                    alert('Please enter your full name.');
+                    document.getElementById('name').focus();
+                    return false;
+                }
+                if (!dob) {
+                    if (currentStep !== 1) { currentStep = 1; updateWizardUI(); }
+                    alert('Please select your Date of Birth.');
+                    document.getElementById('dob').focus();
+                    return false;
+                }
+            }
+            if (step === 2) {
+                const pct = document.getElementById('percentage').value;
+                if (pct !== '' && (isNaN(Number(pct)) || Number(pct) < 0 || Number(pct) > 100)) {
+                    if (currentStep !== 2) { currentStep = 2; updateWizardUI(); }
+                    alert('Please enter a valid Percentage (0-100) or CGPA.');
+                    document.getElementById('percentage').focus();
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function validateAllStepsBeforeSubmit() {
+            for (let s = 1; s <= 4; s++) {
+                if (!validateStep(s)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function goToStep(step) {
+            if (step > currentStep && !validateStep(currentStep)) {
+                return;
+            }
+            currentStep = step;
+            updateWizardUI();
+        }
+
+        function nextStep() {
+            if (!validateStep(currentStep)) return;
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateWizardUI();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateWizardUI();
+            }
+        }
+
+        function updateWizardUI() {
+            for (let i = 1; i <= totalSteps; i++) {
+                const pane = document.getElementById('paneStep' + i);
+                const node = document.getElementById('stepNode' + i);
+                
+                if (i === currentStep) {
+                    pane.classList.add('active');
+                    node.classList.add('active');
+                    node.classList.remove('completed');
+                } else if (i < currentStep) {
+                    pane.classList.remove('active');
+                    node.classList.remove('active');
+                    node.classList.add('completed');
+                } else {
+                    pane.classList.remove('active');
+                    node.classList.remove('active');
+                    node.classList.remove('completed');
+                }
+            }
+
+            const percent = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('wizardProgressFill').style.width = percent + '%';
+
+            document.getElementById('btnPrev').style.visibility = (currentStep === 1) ? 'hidden' : 'visible';
+            if (currentStep === totalSteps) {
+                document.getElementById('btnNext').style.display = 'none';
+                document.getElementById('btnSubmit').style.display = 'inline-flex';
+                populateReviewPane();
+            } else {
+                document.getElementById('btnNext').style.display = 'inline-flex';
+                document.getElementById('btnSubmit').style.display = 'none';
+            }
+
+            window.scrollTo({ top: 120, behavior: 'smooth' });
+        }
+    </script>
+
+</body>
+</html>

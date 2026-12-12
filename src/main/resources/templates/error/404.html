@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Page Not Found | Govt Exam Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Header Navigation (Dark Navy) -->
+    <nav class="navbar" aria-label="Main Navigation">
+        <div class="navbar-container">
+            <a th:href="@{/check-eligibility}" class="navbar-brand">
+                <div class="navbar-logo-icon">GOV</div>
+                <div class="navbar-brand-text">
+                    <span class="navbar-title">Govt Exam Eligibility Checker</span>
+                    <span class="navbar-subtitle">National &amp; State Recruitment Portal</span>
+                </div>
+            </a>
+            <ul class="navbar-nav">
+                <li><a th:href="@{/check-eligibility}" class="nav-link">🏠 Eligibility Checker</a></li>
+                <li><a th:href="@{/available-exams}" class="nav-link">🏛️ Browse All Exams</a></li>
+                <li><a th:href="@{/check-my-eligibility}" class="nav-link">🎯 Check My Eligibility</a></li>
+                <li><a th:href="@{/admin/login}" class="nav-link nav-btn-admin">🔒 Admin Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container">
+        <div class="card" style="max-width: 680px; margin: 3.5rem auto; text-align: center; padding: 3.5rem 2.5rem; box-shadow: var(--shadow-xl); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl);">
+            <div style="display: inline-flex; align-items: center; justify-content: center; width: 90px; height: 90px; border-radius: 50%; background: #eff6ff; color: var(--brand-blue); font-size: 3rem; margin-bottom: 1.5rem; border: 2px solid var(--brand-blue-border);">
+                🔍
+            </div>
+            
+            <div class="hero-pill-badge" style="margin-bottom: 1rem; display: inline-flex;">HTTP 404 • Resource Not Found</div>
+            
+            <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--brand-navy-dark); margin-bottom: 0.8rem; letter-spacing: -0.02em;">
+                Page Not Found
+            </h1>
+            
+            <p style="color: var(--text-muted); font-size: 1.05rem; line-height: 1.6; max-width: 520px; margin: 0 auto 1.5rem auto;"
+               th:text="${errorMessage != null ? errorMessage : 'The page or resource you requested could not be found.'}">
+                The requested URL was not found on this server. Please use the links below to navigate to the eligibility checker or exam catalog.
+            </p>
+
+            <div th:if="${path != null and path != ''}" style="margin-bottom: 2rem;">
+                <code style="background: #f1f5f9; padding: 4px 10px; border-radius: 6px; font-size: 0.88rem; color: #475569;" th:text="${path}">/unknown-path</code>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a th:href="@{/check-eligibility}" class="btn btn-primary" style="padding: 0.85rem 1.8rem; font-size: 1rem;">
+                    📋 Go to Eligibility Checker
+                </a>
+                <a th:href="@{/available-exams}" class="btn btn-secondary" style="padding: 0.85rem 1.8rem; font-size: 1rem;">
+                    🏛️ Browse All Exams
+                </a>
+                <a th:href="@{/check-my-eligibility}" class="btn btn-secondary" style="padding: 0.85rem 1.8rem; font-size: 1rem;">
+                    🎯 Multi-Exam Profile Matcher
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div>
+                <div class="footer-brand-title">🏛️ Govt Exam Eligibility Checker Portal</div>
+                <p class="footer-desc">
+                    National &amp; State Recruitment eligibility evaluator assisting Indian students and aspirants across all recruitment boards.
+                </p>
+            </div>
+            <div>
+                <div class="footer-col-title">Quick Links</div>
+                <ul class="footer-links">
+                    <li><a th:href="@{/check-eligibility}">Eligibility Checker</a></li>
+                    <li><a th:href="@{/available-exams}">Browse All Exams</a></li>
+                    <li><a th:href="@{/check-my-eligibility}">Check My Eligibility</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Recruitment Commissions</div>
+                <ul class="footer-links">
+                    <li><a href="https://www.tnpsc.gov.in/" target="_blank" rel="noopener">TNPSC Portal &nearr;</a></li>
+                    <li><a href="https://upsc.gov.in/" target="_blank" rel="noopener">UPSC Central &nearr;</a></li>
+                    <li><a href="https://ssc.gov.in/" target="_blank" rel="noopener">SSC Commission &nearr;</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Administration</div>
+                <ul class="footer-links">
+                    <li><a th:href="@{/admin/login}">Staff / Admin Login</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Government Exam Eligibility Checker Portal. Built with Spring Boot 3.3, Undertow &amp; MySQL.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eligibility Result | Govt Exam Checker</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Header Navigation (Dark Navy) -->
+    <nav class="navbar" aria-label="Main Navigation">
+        <div class="navbar-container">
+            <a th:href="@{/}" class="navbar-brand">
+                <div class="navbar-logo-icon">GOV</div>
+                <div class="navbar-brand-text">
+                    <span class="navbar-title">Govt Exam Eligibility Checker</span>
+                    <span class="navbar-subtitle">National &amp; State Recruitment Portal</span>
+                </div>
+            </a>
+            <ul class="navbar-nav">
+                <li><a th:href="@{/}" class="nav-link">🏠 Home</a></li>
+                <li><a th:href="@{/available-exams}" class="nav-link">🏛️ Browse All Exams</a></li>
+                <li><a th:href="@{/check-my-eligibility}" class="nav-link">🎯 Check My Eligibility</a></li>
+                <li><a th:href="@{/check-eligibility}" class="nav-link active">📋 Single Exam Check</a></li>
+                <li><a th:href="@{/admin/login}" class="nav-link nav-btn-admin">🔒 Admin Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container">
+
+        <div class="card" style="max-width: 820px; margin: 0 auto 3rem auto; padding: 0; overflow: hidden;">
+
+            <!-- Result Status Banner -->
+            <div th:if="${result.eligible}" class="tier-banner-header eligible" style="border-radius: 0; padding: 2.2rem; text-align: center; display: block;">
+                <div style="font-size: 2.8rem; font-weight: 800; line-height: 1;">✓</div>
+                <div style="font-size: 1.85rem; font-weight: 800; margin-top: 8px;">You Are Eligible!</div>
+                <p style="margin-top: 6px; font-weight: 500; font-size: 1.05rem; color: #ecfdf5;">
+                    You satisfy all criteria for <strong th:text="${exam.examName}">TNPSC Group 1</strong>.
+                </p>
+            </div>
+            
+            <div th:unless="${result.eligible}" class="tier-banner-header not-eligible" style="border-radius: 0; padding: 2.2rem; text-align: center; display: block;">
+                <div style="font-size: 2.8rem; font-weight: 800; line-height: 1;">✕</div>
+                <div style="font-size: 1.85rem; font-weight: 800; margin-top: 8px;">Not Eligible</div>
+                <p style="margin-top: 6px; font-weight: 500; font-size: 1.05rem; color: #fef2f2;">
+                    You do not meet one or more required criteria for <strong th:text="${exam.examName}">TNPSC Group 1</strong>.
+                </p>
+            </div>
+
+            <div class="result-body" style="padding: 2.4rem;">
+
+                <h3 style="color: var(--brand-navy-dark); margin-bottom: 1.2rem; font-size: 1.3rem;">
+                    Candidate &amp; Examination Evaluation Summary
+                </h3>
+
+                <!-- Summary Grid -->
+                <div class="detail-list">
+                    <div class="detail-item">
+                        <span class="detail-label">Candidate Name</span>
+                        <span class="detail-value" th:text="${fullName}">Anand</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Category / Quota</span>
+                        <span class="detail-value" th:text="${category}">BC</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Candidate Qualification</span>
+                        <span class="detail-value" th:text="${qualification}">UG Degree</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Calculated Age</span>
+                        <span class="detail-value" style="color: var(--brand-blue);" th:text="${result.calculatedAge} + ' Years'">24 Years</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Target Exam</span>
+                        <span class="detail-value" th:text="${exam.examName}">TNPSC Group 1</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Cut-off Date</span>
+                        <span class="detail-value" th:text="${exam.cutoffDate}">2026-07-01</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Allowed Age Range (<span th:text="${category}"></span>)</span>
+                        <span class="detail-value" th:text="${result.minAge} + ' - ' + ${result.maxAgeAllowed} + ' Years'">21 - 39 Years</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Required Qualification</span>
+                        <span class="detail-value" th:text="${result.requiredQualification}">UG Degree</span>
+                    </div>
+                </div>
+
+                <!-- Failure Reasons if Not Eligible -->
+                <div th:unless="${result.eligible}" class="reason-box-styled danger">
+                    <strong>✕ Specific Disqualification Reason(s):</strong>
+                    <ul style="margin-left: 1.2rem; margin-top: 4px;">
+                        <li th:each="reason : ${result.reasons}" th:text="${reason}"></li>
+                    </ul>
+                </div>
+
+                <!-- Success Confirmation if Eligible -->
+                <div th:if="${result.eligible}" class="reason-box-styled success">
+                    <strong>✓ Verification Complete:</strong> Your age (<span th:text="${result.calculatedAge}"></span> years) and qualification level satisfy all statutory requirements under <span th:text="${category}"></span> category rules.
+                </div>
+
+                <!-- Official Source Button -->
+                <div style="margin-bottom: 1.5rem; margin-top: 1.2rem;">
+                    <a th:if="${exam.sourceUrl != null && !exam.sourceUrl.isEmpty()}"
+                       th:href="${exam.sourceUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+                        🌐 Visit Official Notification Source &nearr;
+                    </a>
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem;">
+                    <a th:href="@{/check-eligibility}" class="btn btn-primary">
+                        &larr; Check Another Exam
+                    </a>
+                    <a th:href="@{/check-my-eligibility}" class="btn btn-teal">
+                        🎯 Check Across All 230+ Exams &rarr;
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div>
+                <div class="footer-brand-title">🏛️ Govt Exam Eligibility Checker Portal</div>
+                <p class="footer-desc">
+                    National &amp; State Recruitment eligibility evaluator assisting Indian students and aspirants across all recruitment boards.
+                </p>
+            </div>
+            <div>
+                <div class="footer-col-title">Quick Links</div>
+                <ul class="footer-links">
+                    <li><a th:href="@{/}">Portal Home</a></li>
+                    <li><a th:href="@{/available-exams}">Browse All Exams</a></li>
+                    <li><a th:href="@{/check-my-eligibility}">Check My Eligibility</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Recruitment Commissions</div>
+                <ul class="footer-links">
+                    <li><a href="https://www.tnpsc.gov.in/" target="_blank" rel="noopener">TNPSC Portal &nearr;</a></li>
+                    <li><a href="https://upsc.gov.in/" target="_blank" rel="noopener">UPSC Central &nearr;</a></li>
+                    <li><a href="https://ssc.gov.in/" target="_blank" rel="noopener">SSC Commission &nearr;</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Administration</div>
+                <ul class="footer-links">
+                    <li><a th:href="@{/admin/login}">Staff / Admin Login</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Government Exam Eligibility Checker Portal. Built with Spring Boot 3.3, Undertow &amp; MySQL.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

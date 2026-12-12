@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Govt Exam Checker</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Header Navigation (Dark Navy) -->
+    <nav class="navbar" aria-label="Main Navigation">
+        <div class="navbar-container">
+            <a th:href="@{/}" class="navbar-brand">
+                <div class="navbar-logo-icon">GOV</div>
+                <div class="navbar-brand-text">
+                    <span class="navbar-title">Govt Exam Eligibility Checker</span>
+                    <span class="navbar-subtitle">Administrative Authentication</span>
+                </div>
+            </a>
+            <ul class="navbar-nav">
+                <li><a th:href="@{/}" class="nav-link">🏠 Home</a></li>
+                <li><a th:href="@{/available-exams}" class="nav-link">🏛️ Browse All Exams</a></li>
+                <li><a th:href="@{/check-my-eligibility}" class="nav-link">🎯 Check My Eligibility</a></li>
+                <li><a th:href="@{/admin/login}" class="nav-link active nav-btn-admin">🔒 Admin Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container">
+
+        <div class="card" style="max-width: 480px; margin: 3.5rem auto;">
+            <div class="card-header" style="text-align: center;">
+                <div style="font-size: 2.8rem; margin-bottom: 0.6rem;">🔒</div>
+                <h1 class="card-title" style="font-size: 1.6rem;">Staff &amp; Admin Sign In</h1>
+                <p class="card-subtitle">Secure administrative console to manage exam criteria and database records</p>
+            </div>
+
+            <!-- Error message alert -->
+            <div class="alert alert-danger" th:if="${error != null}" th:text="${error}"></div>
+
+            <!-- Logout message alert -->
+            <div class="alert alert-success" th:if="${param.logout != null}">You have been safely logged out.</div>
+
+            <form th:action="@{/admin/login}" method="POST" id="adminLoginForm">
+
+                <!-- Username -->
+                <div class="form-group">
+                    <label for="username" class="form-label">Admin Username</label>
+                    <input type="text" id="username" name="username" class="form-control"
+                           placeholder="Enter admin username" required autofocus>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-control"
+                           placeholder="Enter password" required>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; padding: 0.85rem; font-size: 1rem;">
+                    Sign In to Console &rarr;
+                </button>
+
+            </form>
+
+            <div style="margin-top: 1.8rem; padding-top: 1.2rem; border-top: 1px solid var(--border-subtle); text-align: center;">
+                <p style="font-size: 0.85rem; color: var(--text-muted);">
+                    Default Credentials: <code>admin</code> / <code>admin123</code>
+                </p>
+                <div style="margin-top: 8px;">
+                    <a th:href="@{/}" style="color: var(--brand-blue); text-decoration: none; font-size: 0.88rem; font-weight: 600;">
+                        &larr; Return to Public Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+            <p>&copy; 2026 Government Exam Eligibility Checker Portal. Authorized administrative use only.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

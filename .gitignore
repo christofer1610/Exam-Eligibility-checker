@@ -1,0 +1,9 @@
+target/
+*.log
+.settings/
+.classpath
+.project
+cookies.txt
+2030-01-01
+.DS_Store
+Thumbs.db

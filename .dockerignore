@@ -1,0 +1,12 @@
+target/
+.settings/
+.classpath
+.project
+*.log
+cookies.txt
+.git/
+start-tomcat.bat
+2030-01-01
+JavaInterviewPrograms.java
+SQLPractice.sql
+INTERVIEW_PRACTICE_PACK.md

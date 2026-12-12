@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Govt Exam Checker</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Header Navigation (Dark Navy) -->
+    <nav class="navbar" aria-label="Admin Navigation">
+        <div class="navbar-container">
+            <a th:href="@{/}" class="navbar-brand">
+                <div class="navbar-logo-icon">GOV</div>
+                <div class="navbar-brand-text">
+                    <span class="navbar-title">Admin Management Console</span>
+                    <span class="navbar-subtitle">Exam Rules &amp; Database Controls</span>
+                </div>
+            </a>
+            <ul class="navbar-nav">
+                <li><a th:href="@{/}" class="nav-link" target="_blank">🏠 Public Portal &nearr;</a></li>
+                <li><a th:href="@{/available-exams}" class="nav-link" target="_blank">🏛️ Public Catalog &nearr;</a></li>
+                <li>
+                    <a th:href="@{/admin/logout}" class="btn btn-secondary btn-sm" style="background: rgba(255,255,255,0.12); color: #ffffff; border-color: rgba(255,255,255,0.25);">
+                        🔒 Logout (<span th:text="${admin != null ? admin.username : 'admin'}"></span>)
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container">
+
+        <!-- Flash message handling -->
+        <div th:if="${flashMessage != null}"
+             th:class="${'alert alert-' + (flashType != null ? flashType : 'success')}"
+             th:text="${flashMessage}"></div>
+
+        <!-- Form for Adding / Editing Exam -->
+        <div class="card" id="examFormCard">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span th:if="${editExam != null}">✏️ Edit Exam (<span th:text="${editExam.examName}"></span>)</span>
+                    <span th:unless="${editExam != null}">➕ Add New Examination Rule</span>
+                </h2>
+                <p class="card-subtitle">Configure category, age criteria, qualification hierarchy, and cut-off date</p>
+            </div>
+
+            <form th:action="${editExam != null ? '/admin/update-exam' : '/admin/add-exam'}" method="POST">
+                
+                <!-- Hidden ID for update -->
+                <input type="hidden" name="id" th:if="${editExam != null}" th:value="${editExam.id}">
+
+                <div class="form-row-2">
+                    <!-- Exam Name -->
+                    <div class="form-group">
+                        <label for="examName" class="form-label">Exam Name <span style="color:red;">*</span></label>
+                        <input type="text" id="examName" name="examName" class="form-control"
+                               placeholder="e.g. TNPSC Group 1 (Civil Services)"
+                               th:value="${editExam != null ? editExam.examName : ''}" required>
+                    </div>
+
+                    <!-- Exam Category -->
+                    <div class="form-group">
+                        <label for="examCategory" class="form-label">Exam Category <span style="color:red;">*</span></label>
+                        <select id="examCategory" name="examCategory" class="form-select" required>
+                            <option value="TN State Govt" th:selected="${editExam != null && editExam.examCategory == 'TN State Govt'}">TN State Govt</option>
+                            <option value="Central Govt (SSC/UPSC)" th:selected="${editExam != null && editExam.examCategory == 'Central Govt (SSC/UPSC)'}">Central Govt (SSC/UPSC)</option>
+                            <option value="Railways (RRB)" th:selected="${editExam != null && editExam.examCategory == 'Railways (RRB)'}">Railways (RRB)</option>
+                            <option value="Banking &amp; Finance" th:selected="${editExam != null && editExam.examCategory == 'Banking & Finance'}">Banking &amp; Finance</option>
+                            <option value="Defence" th:selected="${editExam != null && editExam.examCategory == 'Defence'}">Defence</option>
+                            <option value="Teaching" th:selected="${editExam != null && editExam.examCategory == 'Teaching'}">Teaching</option>
+                            <option value="Engineering/PSU" th:selected="${editExam != null && editExam.examCategory == 'Engineering/PSU'}">Engineering/PSU</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <!-- Minimum Age -->
+                    <div class="form-group">
+                        <label for="minAge" class="form-label">Minimum Age <span style="color:red;">*</span></label>
+                        <input type="number" id="minAge" name="minAge" class="form-control" min="15" max="60"
+                               placeholder="e.g. 21"
+                               th:value="${editExam != null ? editExam.minAge : 18}" required>
+                    </div>
+
+                    <!-- Max Age General -->
+                    <div class="form-group">
+                        <label for="maxAgeGeneral" class="form-label">Max Age (General / UR) <span style="color:red;">*</span></label>
+                        <input type="number" id="maxAgeGeneral" name="maxAgeGeneral" class="form-control" min="18" max="65"
+                               placeholder="e.g. 32"
+                               th:value="${editExam != null ? editExam.maxAgeGeneral : 32}" required>
+                    </div>
+                </div>
+
+                <div class="form-row-3">
+                    <!-- Max Age BC -->
+                    <div class="form-group">
+                        <label for="maxAgeBc" class="form-label">Max Age (BC) <span style="color:red;">*</span></label>
+                        <input type="number" id="maxAgeBc" name="maxAgeBc" class="form-control" min="18" max="65"
+                               placeholder="e.g. 34"
+                               th:value="${editExam != null ? editExam.maxAgeBc : 34}" required>
+                    </div>
+
+                    <!-- Max Age MBC -->
+                    <div class="form-group">
+                        <label for="maxAgeMbc" class="form-label">Max Age (MBC) <span style="color:red;">*</span></label>
+                        <input type="number" id="maxAgeMbc" name="maxAgeMbc" class="form-control" min="18" max="65"
+                               placeholder="e.g. 34"
+                               th:value="${editExam != null ? editExam.maxAgeMbc : 34}" required>
+                    </div>
+
+                    <!-- Max Age SC / ST -->
+                    <div class="form-group">
+                        <label for="maxAgeScSt" class="form-label">Max Age (SC / ST) <span style="color:red;">*</span></label>
+                        <input type="number" id="maxAgeScSt" name="maxAgeScSt" class="form-control" min="18" max="65"
+                               placeholder="e.g. 37"
+                               th:value="${editExam != null ? editExam.maxAgeScSt : 37}" required>
+                    </div>
+                </div>
+
+                <div class="form-row-3">
+                    <!-- Required Qualification -->
+                    <div class="form-group">
+                        <label for="requiredQualification" class="form-label">Required Qualification <span style="color:red;">*</span></label>
+                        <select id="requiredQualification" name="requiredQualification" class="form-select" required>
+                            <option value="10th" th:selected="${editExam != null && editExam.requiredQualification == '10th'}">10th</option>
+                            <option value="12th" th:selected="${editExam != null && editExam.requiredQualification == '12th'}">12th</option>
+                            <option value="Diploma" th:selected="${editExam != null && editExam.requiredQualification == 'Diploma'}">Diploma</option>
+                            <option value="UG Degree" th:selected="${editExam == null || editExam.requiredQualification == 'UG Degree'}">UG Degree</option>
+                            <option value="PG Degree" th:selected="${editExam != null && editExam.requiredQualification == 'PG Degree'}">PG Degree</option>
+                        </select>
+                    </div>
+
+                    <!-- Cutoff Date -->
+                    <div class="form-group">
+                        <label for="cutoffDate" class="form-label">Official Cut-off Date <span style="color:red;">*</span></label>
+                        <input type="date" id="cutoffDate" name="cutoffDate" class="form-control"
+                               th:value="${editExam != null ? editExam.cutoffDate : '2026-07-01'}" required>
+                    </div>
+
+                    <!-- Source URL -->
+                    <div class="form-group">
+                        <label for="sourceUrl" class="form-label">Notification Source URL</label>
+                        <input type="url" id="sourceUrl" name="sourceUrl" class="form-control"
+                               placeholder="https://www.tnpsc.gov.in/"
+                               th:value="${editExam != null ? editExam.sourceUrl : ''}">
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:if="${editExam != null}">💾 Save Changes</span>
+                        <span th:unless="${editExam != null}">➕ Add Exam Rule</span>
+                    </button>
+                    <a th:if="${editExam != null}" th:href="@{/admin/dashboard}" class="btn btn-secondary">
+                        Cancel Edit
+                    </a>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Existing Exams Table -->
+        <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <h2 class="card-title">Configured Examination Rules in Database</h2>
+                    <p class="card-subtitle">Total: <strong th:text="${exams != null ? exams.size() : 0}" style="color: var(--brand-blue);"></strong> exams configured</p>
+                </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Exam Name</th>
+                            <th>Category</th>
+                            <th>Min Age</th>
+                            <th>Gen Max</th>
+                            <th>BC Max</th>
+                            <th>SC/ST Max</th>
+                            <th>Qualification</th>
+                            <th>Cut-off Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="exam : ${exams}">
+                            <td th:text="${exam.id}"></td>
+                            <td><strong th:text="${exam.examName}"></strong></td>
+                            <td><span class="badge badge-central" th:text="${exam.examCategory}"></span></td>
+                            <td th:text="${exam.minAge} + ' Yrs'"></td>
+                            <td th:text="${exam.maxAgeGeneral} + ' Yrs'"></td>
+                            <td th:text="${exam.maxAgeBc} + ' Yrs'"></td>
+                            <td th:text="${exam.maxAgeScSt} + ' Yrs'"></td>
+                            <td><span class="badge badge-qual" th:text="${exam.requiredQualification}"></span></td>
+                            <td th:text="${exam.cutoffDate}"></td>
+                            <td>
+                                <div style="display: flex; gap: 6px;">
+                                    <a th:href="@{/admin/dashboard(editId=${exam.id})}" class="btn btn-outline btn-sm">
+                                        ✏️ Edit
+                                    </a>
+                                    <form th:action="@{/admin/delete-exam}" method="POST"
+                                          onsubmit="return confirm('Are you sure you want to delete this exam rule?');"
+                                          style="display: inline;">
+                                        <input type="hidden" name="id" th:value="${exam.id}">
+                                        <button type="submit" class="btn btn-sm" style="background: var(--tier-not-eligible-bg); color: var(--tier-not-eligible-text); border: 1px solid var(--tier-not-eligible-chip);">
+                                            🗑️ Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+            <p>&copy; 2026 Government Exam Eligibility Checker Portal. Administrative Console.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Eligibility Results | Govt Exam Checker</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Header Navigation (Dark Navy) -->
+    <nav class="navbar" aria-label="Main Navigation">
+        <div class="navbar-container">
+            <a th:href="@{/}" class="navbar-brand">
+                <div class="navbar-logo-icon">GOV</div>
+                <div class="navbar-brand-text">
+                    <span class="navbar-title">Govt Exam Eligibility Checker</span>
+                    <span class="navbar-subtitle">National &amp; State Recruitment Portal</span>
+                </div>
+            </a>
+            <ul class="navbar-nav">
+                <li><a th:href="@{/}" class="nav-link">🏠 Home</a></li>
+                <li><a th:href="@{/available-exams}" class="nav-link">🏛️ Browse All Exams</a></li>
+                <li><a th:href="@{/check-my-eligibility}" class="nav-link active">🎯 Check My Eligibility</a></li>
+                <li><a th:href="@{/check-eligibility}" class="nav-link">📋 Single Exam Check</a></li>
+                <li>
+                    <button type="button" class="nav-link nav-btn-saved" onclick="openSavedDrawer()">
+                        ⭐ Saved (<span id="navSavedCount">0</span>)
+                    </button>
+                </li>
+                <li><a th:href="@{/admin/login}" class="nav-link nav-btn-admin">🔒 Admin Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Floating Saved Shortlist Button -->
+    <button type="button" class="saved-drawer-btn" onclick="openSavedDrawer()">
+        📌 Saved Shortlist (<span id="savedCount">0</span>)
+    </button>
+
+    <!-- Main Container -->
+    <main class="container">
+
+        <!-- Candidate Profile Summary Card -->
+        <section class="results-hero-banner">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.2rem;">
+                <div>
+                    <div class="hero-pill-badge" style="background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3); color: #ffffff; margin-bottom: 0.6rem;">
+                        Evaluation Complete • <span th:text="${student.name}">Anand Kumar</span>
+                    </div>
+                    <h1 style="font-size: 2.1rem; color: #ffffff; font-weight: 800; margin-bottom: 0.3rem;">Government Exams Matching Your Profile</h1>
+                    <p style="color: #cbd5e1; font-size: 0.96rem;">
+                        Evaluated across <strong th:text="${totalEvaluated}" style="color: #38bdf8;">232</strong> official Central &amp; State government recruitment exams.
+                    </p>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a th:href="@{/check-my-eligibility}" class="btn btn-secondary btn-sm" style="font-weight: 700;">
+                        ✏️ Modify Profile Details
+                    </a>
+                    <a th:href="@{/available-exams}" class="btn btn-outline btn-sm" style="border-color: #ffffff; color: #ffffff;">
+                        🏛️ View Full Catalog
+                    </a>
+                </div>
+            </div>
+
+            <!-- Parameters Grid -->
+            <div class="detail-list" style="margin-top: 1.6rem; margin-bottom: 0;">
+                <div class="detail-item" style="background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.15);">
+                    <span class="detail-label" style="color: #94a3b8;">Age on Cut-Off</span>
+                    <span class="detail-value" style="color: #ffffff;" th:text="${student.age > 0 ? student.age + ' Years' : 'Calculated per cut-off'}">24 Years</span>
+                </div>
+                <div class="detail-item" style="background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.15);">
+                    <span class="detail-label" style="color: #94a3b8;">Category / Quota</span>
+                    <span class="detail-value" style="color: #fef08a;" th:text="${student.category}">OBC</span>
+                </div>
+                <div class="detail-item" style="background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.15);">
+                    <span class="detail-label" style="color: #94a3b8;">Education &amp; Stream</span>
+                    <span class="detail-value" style="color: #ffffff;" th:text="${student.educationLevel} + ' (' + ${student.degreeAndStream} + ')'">UG Degree (Engineering)</span>
+                </div>
+                <div class="detail-item" style="background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.15);">
+                    <span class="detail-label" style="color: #94a3b8;">State Domicile</span>
+                    <span class="detail-value" style="color: #ffffff;" th:text="${student.domicile}">Tamil Nadu</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Status Summary Statistics (Interactive Tiers) -->
+        <section class="stats-strip" style="margin-bottom: 2rem;">
+            <div class="stat-card" style="border-top: 4px solid var(--tier-eligible-border); cursor: pointer;" onclick="showTab('eligible')">
+                <div class="stat-icon-wrap" style="background: var(--tier-eligible-bg); color: var(--tier-eligible-border);">✓</div>
+                <div>
+                    <div class="stat-value" style="color: var(--tier-eligible-text);" th:text="${eligibleExams.size()}">15</div>
+                    <div class="stat-label">Eligible Exams</div>
+                </div>
+            </div>
+
+            <div class="stat-card" style="border-top: 4px solid var(--tier-possible-border); cursor: pointer;" onclick="showTab('possible')">
+                <div class="stat-icon-wrap" style="background: var(--tier-possible-bg); color: var(--tier-possible-border);">⚠️</div>
+                <div>
+                    <div class="stat-value" style="color: var(--tier-possible-text);" th:text="${possiblyEligibleExams.size()}">42</div>
+                    <div class="stat-label">Possibly Eligible (Verify)</div>
+                </div>
+            </div>
+
+            <div class="stat-card" style="border-top: 4px solid var(--tier-not-eligible-border); cursor: pointer;" onclick="showTab('not-eligible')">
+                <div class="stat-icon-wrap" style="background: var(--tier-not-eligible-bg); color: var(--tier-not-eligible-border);">✕</div>
+                <div>
+                    <div class="stat-value" style="color: var(--tier-not-eligible-text);" th:text="${notEligibleExams.size()}">175</div>
+                    <div class="stat-label">Not Eligible Exams</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab Filters for Fast Navigation -->
+        <div class="results-tabs">
+            <button type="button" class="tab-btn active" id="tabAll" onclick="showTab('all')">
+                All Evaluated Exams (<span th:text="${totalEvaluated}">232</span>)
+            </button>
+            <button type="button" class="tab-btn" id="tabEligible" onclick="showTab('eligible')">
+                🟢 Eligible Only (<span th:text="${eligibleExams.size()}">15</span>)
+            </button>
+            <button type="button" class="tab-btn" id="tabPossible" onclick="showTab('possible')">
+                🟡 Possibly Eligible (<span th:text="${possiblyEligibleExams.size()}">42</span>)
+            </button>
+            <button type="button" class="tab-btn" id="tabNotEligible" onclick="showTab('not-eligible')">
+                🔴 Not Eligible (<span th:text="${notEligibleExams.size()}">175</span>)
+            </button>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- GROUP 1: ELIGIBLE EXAMS (GREEN STYLING)                           -->
+        <!-- ================================================================= -->
+        <section class="tier-section-block" id="sectionEligible">
+            <div class="tier-banner-header eligible">
+                <div class="tier-title-wrap">
+                    <span style="font-size: 1.4rem;">✓</span>
+                    <span class="tier-title-text">Eligible Exams (Satisfies All Requirements)</span>
+                </div>
+                <span class="tier-counter-badge" th:text="${eligibleExams.size()} + ' Exams Qualified'">15 Exams</span>
+            </div>
+
+            <div th:if="${eligibleExams.isEmpty()}" class="card" style="text-align: center; padding: 2.5rem;">
+                <p style="color: var(--text-muted); font-size: 1rem;">No exams currently meet 100% of baseline criteria with released notifications. Check the "Possibly Eligible" list below.</p>
+            </div>
+
+            <div th:each="res : ${eligibleExams}" class="tier-result-card card-eligible">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 0.8rem;">
+                    <div>
+                        <div class="badges-row">
+                            <span th:if="${res.exam.govtType == 'Central Govt'}" class="badge badge-central">🏛️ Central Govt</span>
+                            <span th:if="${res.exam.govtType == 'State Govt'}" class="badge badge-state">🌴 State Govt (<span th:text="${res.exam.state}"></span>)</span>
+                            <span class="badge badge-status-released" th:text="${res.exam.notificationStatus}">Notification Released</span>
+                        </div>
+                        <h3 class="catalog-exam-title" th:text="${res.exam.examName}">TNPSC Group 1</h3>
+                        <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 2px;">
+                            Authority: <strong th:text="${res.exam.recruitingAuthority}">TNPSC</strong> • Role: <span th:text="${res.exam.jobRole}">Deputy Collector</span>
+                        </p>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" class="btn btn-save btn-sm"
+                                th:attr="data-id=${res.exam.id}, data-name=${res.exam.examName}, data-authority=${res.exam.recruitingAuthority}"
+                                onclick="toggleSaveExam(this)">
+                            ⭐ Save Exam
+                        </button>
+                        <button type="button" class="btn btn-outline btn-sm"
+                                th:attr="data-id=${res.exam.id},
+                                         data-name=${res.exam.examName},
+                                         data-govttype=${res.exam.govtType},
+                                         data-authority=${res.exam.recruitingAuthority},
+                                         data-role=${res.exam.jobRole},
+                                         data-dept=${res.exam.department},
+                                         data-state=${res.exam.state},
+                                         data-qual=${res.exam.requiredQualification},
+                                         data-minage=${res.exam.minAge},
+                                         data-maxage-gen=${res.exam.maxAgeGeneral},
+                                         data-maxage-bc=${res.exam.maxAgeBc},
+                                         data-maxage-mbc=${res.exam.maxAgeMbc},
+                                         data-maxage-scst=${res.exam.maxAgeScSt},
+                                         data-maxage-obc=${res.exam.maxAgeObc},
+                                         data-maxage-ews=${res.exam.maxAgeEws},
+                                         data-maxage-pwbd=${res.exam.maxAgePwbd},
+                                         data-maxage-esm=${res.exam.maxAgeEsm},
+                                         data-cutoff=${res.exam.cutoffDate},
+                                         data-status=${res.exam.notificationStatus},
+                                         data-url=${res.exam.sourceUrl}"
+                                onclick="openExamModal(this)">
+                            📋 View Details
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Eligibility Reason Box -->
+                <div class="reason-box-styled success">
+                    <strong>✓ Why You Are Eligible:</strong>
+                    <ul style="margin-left: 1.2rem; margin-top: 4px;">
+                        <li th:each="r : ${res.exactReasons}" th:text="${r}">Age criteria satisfied</li>
+                    </ul>
+                </div>
+
+                <!-- Breakdown Badges -->
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.8rem;">
+                    <span class="reason-pill pill-blue" th:text="${res.categoryRelaxationText}">+3 years OBC relaxation applied</span>
+                    <span class="reason-pill pill-green" th:text="${res.qualificationComparison}">Candidate: UG Degree >= Required: 10th</span>
+                    <span class="reason-pill pill-slate" th:text="${res.stateDomicileMatch}">State Domicile Match</span>
+                </div>
+
+                <!-- Special Analysis if any -->
+                <div th:if="${res.specialRequirementsAnalysis != null && !res.specialRequirementsAnalysis.isEmpty()}" style="margin-top: 0.8rem; font-size: 0.86rem; color: #475569;">
+                    <div th:each="sp : ${res.specialRequirementsAnalysis}">
+                        ℹ️ <span th:text="${sp}"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- GROUP 2: POSSIBLY ELIGIBLE (ORANGE / AMBER STYLING)               -->
+        <!-- ================================================================= -->
+        <section class="tier-section-block" id="sectionPossible">
+            <div class="tier-banner-header possible">
+                <div class="tier-title-wrap">
+                    <span style="font-size: 1.4rem;">⚠️</span>
+                    <span class="tier-title-text">Possibly Eligible — Verify Official Notification</span>
+                </div>
+                <span class="tier-counter-badge" th:text="${possiblyEligibleExams.size()} + ' Exams Pending Verification'">42 Exams</span>
+            </div>
+
+            <div th:if="${possiblyEligibleExams.isEmpty()}" class="card" style="text-align: center; padding: 2.5rem;">
+                <p style="color: var(--text-muted); font-size: 1rem;">No exams currently in the possibly eligible tier.</p>
+            </div>
+
+            <div th:each="res : ${possiblyEligibleExams}" class="tier-result-card card-possible">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 0.8rem;">
+                    <div>
+                        <div class="badges-row">
+                            <span th:if="${res.exam.govtType == 'Central Govt'}" class="badge badge-central">🏛️ Central Govt</span>
+                            <span th:if="${res.exam.govtType == 'State Govt'}" class="badge badge-state">🌴 State Govt (<span th:text="${res.exam.state}"></span>)</span>
+                            <span class="badge badge-status-awaited" th:text="${res.exam.notificationStatus}">Notification Awaited</span>
+                        </div>
+                        <h3 class="catalog-exam-title" th:text="${res.exam.examName}">SSC CGL</h3>
+                        <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 2px;">
+                            Authority: <strong th:text="${res.exam.recruitingAuthority}">SSC</strong> • Role: <span th:text="${res.exam.jobRole}">Inspector / ASO</span>
+                        </p>
+                    </div>
+
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" class="btn btn-save btn-sm"
+                                th:attr="data-id=${res.exam.id}, data-name=${res.exam.examName}, data-authority=${res.exam.recruitingAuthority}"
+                                onclick="toggleSaveExam(this)">
+                            ⭐ Save Exam
+                        </button>
+                        <button type="button" class="btn btn-outline btn-sm"
+                                th:attr="data-id=${res.exam.id},
+                                         data-name=${res.exam.examName},
+                                         data-govttype=${res.exam.govtType},
+                                         data-authority=${res.exam.recruitingAuthority},
+                                         data-role=${res.exam.jobRole},
+                                         data-dept=${res.exam.department},
+                                         data-state=${res.exam.state},
+                                         data-qual=${res.exam.requiredQualification},
+                                         data-minage=${res.exam.minAge},
+                                         data-maxage-gen=${res.exam.maxAgeGeneral},
+                                         data-maxage-bc=${res.exam.maxAgeBc},
+                                         data-maxage-mbc=${res.exam.maxAgeMbc},
+                                         data-maxage-scst=${res.exam.maxAgeScSt},
+                                         data-maxage-obc=${res.exam.maxAgeObc},
+                                         data-maxage-ews=${res.exam.maxAgeEws},
+                                         data-maxage-pwbd=${res.exam.maxAgePwbd},
+                                         data-maxage-esm=${res.exam.maxAgeEsm},
+                                         data-cutoff=${res.exam.cutoffDate},
+                                         data-status=${res.exam.notificationStatus},
+                                         data-url=${res.exam.sourceUrl}"
+                                onclick="openExamModal(this)">
+                            📋 View Details
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Verification Reason Box -->
+                <div class="reason-box-styled warning">
+                    <strong>⚠️ Verification Notes:</strong>
+                    <ul style="margin-left: 1.2rem; margin-top: 4px;">
+                        <li th:each="r : ${res.exactReasons}" th:text="${r}">Baseline qualifications satisfied</li>
+                    </ul>
+                </div>
+
+                <!-- Breakdown Badges -->
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.8rem;">
+                    <span class="reason-pill pill-blue" th:text="${res.categoryRelaxationText}">Category Relaxation</span>
+                    <span class="reason-pill pill-amber" th:text="${res.qualificationComparison}">Qualification Comparison</span>
+                    <span class="reason-pill pill-slate" th:text="${res.stateDomicileMatch}">State / Domicile Analysis</span>
+                </div>
+
+                <div th:if="${res.specialRequirementsAnalysis != null && !res.specialRequirementsAnalysis.isEmpty()}" style="margin-top: 0.8rem; font-size: 0.86rem; color: #92400e;">
+                    <div th:each="sp : ${res.specialRequirementsAnalysis}">
+                        👉 <span th:text="${sp}"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- GROUP 3: NOT ELIGIBLE EXAMS (RED / GREY STYLING)                  -->
+        <!-- ================================================================= -->
+        <section class="tier-section-block" id="sectionNotEligible">
+            <div class="tier-banner-header not-eligible">
+                <div class="tier-title-wrap">
+                    <span style="font-size: 1.4rem;">✕</span>
+                    <span class="tier-title-text">Not Eligible Exams (Criteria Not Satisfied)</span>
+                </div>
+                <span class="tier-counter-badge" th:text="${notEligibleExams.size()} + ' Exams Ineligible'">175 Exams</span>
+            </div>
+
+            <div th:each="res : ${notEligibleExams}" class="tier-result-card card-not-eligible">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 0.8rem;">
+                    <div>
+                        <div class="badges-row">
+                            <span th:if="${res.exam.govtType == 'Central Govt'}" class="badge badge-central">🏛️ Central Govt</span>
+                            <span th:if="${res.exam.govtType == 'State Govt'}" class="badge badge-state">🌴 State Govt (<span th:text="${res.exam.state}"></span>)</span>
+                            <span class="badge badge-status-awaited" th:text="${res.exam.notificationStatus}">Notification Awaited</span>
+                        </div>
+                        <h3 class="catalog-exam-title" style="color: #64748b;" th:text="${res.exam.examName}">UPSC NDA</h3>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-secondary btn-sm"
+                                th:attr="data-id=${res.exam.id},
+                                         data-name=${res.exam.examName},
+                                         data-govttype=${res.exam.govtType},
+                                         data-authority=${res.exam.recruitingAuthority},
+                                         data-role=${res.exam.jobRole},
+                                         data-dept=${res.exam.department},
+                                         data-state=${res.exam.state},
+                                         data-qual=${res.exam.requiredQualification},
+                                         data-minage=${res.exam.minAge},
+                                         data-maxage-gen=${res.exam.maxAgeGeneral},
+                                         data-maxage-bc=${res.exam.maxAgeBc},
+                                         data-maxage-mbc=${res.exam.maxAgeMbc},
+                                         data-maxage-scst=${res.exam.maxAgeScSt},
+                                         data-maxage-obc=${res.exam.maxAgeObc},
+                                         data-maxage-ews=${res.exam.maxAgeEws},
+                                         data-maxage-pwbd=${res.exam.maxAgePwbd},
+                                         data-maxage-esm=${res.exam.maxAgeEsm},
+                                         data-cutoff=${res.exam.cutoffDate},
+                                         data-status=${res.exam.notificationStatus},
+                                         data-url=${res.exam.sourceUrl}"
+                                onclick="openExamModal(this)">
+                            📋 View Exam Rules
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ineligibility Breakdown -->
+                <div class="reason-box-styled danger">
+                    <strong>✕ Ineligibility Reason:</strong>
+                    <ul style="margin-left: 1.2rem; margin-top: 4px;">
+                        <li th:each="r : ${res.exactReasons}" th:text="${r}">Criteria not met</li>
+                    </ul>
+                </div>
+
+                <!-- Missing Requirements List -->
+                <div th:if="${res.missingRequirements != null && !res.missingRequirements.isEmpty()}" style="margin-top: 0.6rem; font-size: 0.88rem; color: #991b1b;">
+                    <strong>Missing Requirement(s):</strong>
+                    <ul style="margin-left: 1.2rem; margin-top: 2px;">
+                        <li th:each="m : ${res.missingRequirements}" th:text="${m}"></li>
+                    </ul>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.8rem;">
+                    <span class="reason-pill pill-slate" th:text="${res.categoryRelaxationText}">Category Relaxation</span>
+                    <span class="reason-pill pill-slate" th:text="${res.qualificationComparison}">Qualification</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Details Modal Dialog -->
+    <div id="examDetailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalExamName">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div>
+                    <span id="modalGovtType" class="badge badge-central" style="margin-bottom: 6px;">Central Govt</span>
+                    <h2 id="modalExamName" class="modal-title">Exam Specifications</h2>
+                </div>
+                <button type="button" class="modal-close" onclick="closeExamModal()" aria-label="Close dialog">&times;</button>
+            </div>
+            <div class="modal-body">
+                
+                <h4 style="color: var(--brand-navy-dark); margin-bottom: 0.8rem; font-size: 1.1rem;">Recruitment Overview</h4>
+                <div class="detail-list" style="margin-bottom: 1.8rem;">
+                    <div class="detail-item">
+                        <span class="detail-label">Recruiting Authority</span>
+                        <span id="modalAuthority" class="detail-value">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Job Role</span>
+                        <span id="modalJobRole" class="detail-value">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Govt Department</span>
+                        <span id="modalDepartment" class="detail-value">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">State / Region</span>
+                        <span id="modalState" class="detail-value">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Mandatory Qualification</span>
+                        <span id="modalQualification" class="detail-value" style="color: var(--brand-blue);">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Notification Status</span>
+                        <span id="modalNotificationStatus" class="detail-value" style="color: var(--brand-saffron);">-</span>
+                    </div>
+                </div>
+
+                <h4 style="color: var(--brand-navy-dark); margin-bottom: 0.8rem; font-size: 1.1rem;">Category-Wise Age Limits &amp; Relaxations</h4>
+                <div style="overflow-x: auto; margin-bottom: 1.5rem;">
+                    <table class="table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Candidate Category</th>
+                                <th>Minimum Age</th>
+                                <th>Maximum Age Allowed</th>
+                                <th>Age Relaxation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalAgeTable"></tbody>
+                    </table>
+                </div>
+
+                <div class="reason-box-styled warning">
+                    <strong>Official Cut-off Date:</strong> Calculated exactly as of <span id="modalCutoff">2026-07-01</span>. Standard commission relaxation rules applied.
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <a id="modalOfficialLink" href="#" target="_blank" rel="noopener" class="btn btn-outline">
+                    🌐 Open Official Website &nearr;
+                </a>
+                <button type="button" class="btn btn-primary" onclick="closeExamModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Saved Exams Drawer Modal -->
+    <div id="savedExamsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="savedModalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 id="savedModalTitle" class="modal-title">⭐ My Saved Exam Shortlist</h2>
+                <button type="button" class="modal-close" onclick="closeSavedDrawer()" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.2rem;">
+                    Exams you have bookmarked during your evaluation session:
+                </p>
+                <div id="savedListContainer"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="clearAllSavedExams()">Clear All</button>
+                <button type="button" class="btn btn-primary" onclick="closeSavedDrawer()">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div>
+                <div class="footer-brand-title">🏛️ Govt Exam Eligibility Checker Portal</div>
+                <p class="footer-desc">
+                    National &amp; State Recruitment eligibility evaluator assisting Indian students and aspirants across all recruitment boards.
+                </p>
+            </div>
+            <div>
+                <div class="footer-col-title">Quick Links</div>
+                <ul class="footer-links">
+                    <li><a th:href="@{/}">Portal Home</a></li>
+                    <li><a th:href="@{/available-exams}">Browse All Exams</a></li>
+                    <li><a th:href="@{/check-my-eligibility}">Check My Eligibility</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Recruitment Commissions</div>
+                <ul class="footer-links">
+                    <li><a href="https://www.tnpsc.gov.in/" target="_blank" rel="noopener">TNPSC Portal &nearr;</a></li>
+                    <li><a href="https://upsc.gov.in/" target="_blank" rel="noopener">UPSC Central &nearr;</a></li>
+                    <li><a href="https://ssc.gov.in/" target="_blank" rel="noopener">SSC Commission &nearr;</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Administration</div>
+                <ul class="footer-links">
+                    <li><a th:href="@{/admin/login}">Staff / Admin Login</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Government Exam Eligibility Checker Portal. Built with Spring Boot 3.3, Undertow &amp; MySQL.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Tab Switching, Modals & Bookmarking -->
+    <script>
+        function showTab(type) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            const secEligible = document.getElementById('sectionEligible');
+            const secPossible = document.getElementById('sectionPossible');
+            const secNotEligible = document.getElementById('sectionNotEligible');
+
+            if (type === 'eligible') {
+                document.getElementById('tabEligible').classList.add('active');
+                secEligible.style.display = 'block';
+                secPossible.style.display = 'none';
+                secNotEligible.style.display = 'none';
+            } else if (type === 'possible') {
+                document.getElementById('tabPossible').classList.add('active');
+                secEligible.style.display = 'none';
+                secPossible.style.display = 'block';
+                secNotEligible.style.display = 'none';
+            } else if (type === 'not-eligible') {
+                document.getElementById('tabNotEligible').classList.add('active');
+                secEligible.style.display = 'none';
+                secPossible.style.display = 'none';
+                secNotEligible.style.display = 'block';
+            } else {
+                document.getElementById('tabAll').classList.add('active');
+                secEligible.style.display = 'block';
+                secPossible.style.display = 'block';
+                secNotEligible.style.display = 'block';
+            }
+        }
+
+        // Details Modal Logic
+        function openExamModal(btn) {
+            const d = btn.dataset;
+            document.getElementById('modalExamName').innerText = d.name;
+            document.getElementById('modalGovtType').innerText = d.govttype + ' (' + d.state + ')';
+            document.getElementById('modalAuthority').innerText = d.authority;
+            document.getElementById('modalJobRole').innerText = d.role;
+            document.getElementById('modalDepartment').innerText = d.dept;
+            document.getElementById('modalState').innerText = d.state;
+            document.getElementById('modalQualification').innerText = d.qual;
+            document.getElementById('modalNotificationStatus').innerText = d.status || 'Notification Awaited';
+            document.getElementById('modalCutoff').innerText = d.cutoff || 'As per official notification';
+
+            const minAge = d.minage;
+            const genMax = parseInt(d.maxageGen, 10);
+            const bcMax = parseInt(d.maxageBc, 10) || genMax;
+            const mbcMax = parseInt(d.maxageMbc, 10) || genMax;
+            const scstMax = parseInt(d.maxageScst, 10) || genMax;
+            const obcMax = parseInt(d.maxageObc, 10) || (genMax + 3);
+            const ewsMax = parseInt(d.maxageEws, 10) || genMax;
+            const pwbdMax = parseInt(d.maxagePwbd, 10) || (genMax + 10);
+            const esmMax = parseInt(d.maxageEsm, 10) || (genMax + 3);
+
+            const tbody = document.getElementById('modalAgeTable');
+            tbody.innerHTML = `
+                <tr><td><strong>General / Unreserved (UR)</strong></td><td>${minAge} Years</td><td>${genMax} Years</td><td>Standard Limit</td></tr>
+                <tr><td><strong>EWS (Economically Weaker)</strong></td><td>${minAge} Years</td><td>${ewsMax} Years</td><td>${ewsMax > genMax ? '+' + (ewsMax - genMax) + ' Years' : 'Standard'}</td></tr>
+                <tr><td><strong>OBC (Other Backward Classes)</strong></td><td>${minAge} Years</td><td>${obcMax} Years</td><td>${obcMax > genMax ? '+' + (obcMax - genMax) + ' Years' : 'Standard'}</td></tr>
+                <tr><td><strong>BC / MBC (State Quota)</strong></td><td>${minAge} Years</td><td>${Math.max(bcMax, mbcMax)} Years</td><td>${Math.max(bcMax, mbcMax) > genMax ? '+' + (Math.max(bcMax, mbcMax) - genMax) + ' Years' : 'Standard'}</td></tr>
+                <tr><td><strong>SC / ST Quota</strong></td><td>${minAge} Years</td><td>${scstMax} Years</td><td>${scstMax > genMax ? '+' + (scstMax - genMax) + ' Years' : 'Standard'}</td></tr>
+                <tr><td><strong>PwBD (Persons with Disabilities)</strong></td><td>${minAge} Years</td><td>${pwbdMax} Years</td><td>+${pwbdMax - genMax} Years</td></tr>
+                <tr><td><strong>Ex-Servicemen (ESM)</strong></td><td>${minAge} Years</td><td>${esmMax} Years</td><td>+${esmMax - genMax} Years</td></tr>
+            `;
+
+            const link = document.getElementById('modalOfficialLink');
+            if (d.url && d.url.trim().length > 0) {
+                link.href = d.url;
+                link.style.display = 'inline-flex';
+            } else {
+                link.style.display = 'none';
+            }
+
+            document.getElementById('examDetailModal').classList.add('show');
+        }
+
+        function closeExamModal() {
+            document.getElementById('examDetailModal').classList.remove('show');
+        }
+
+        // Bookmark / Saved Shortlist Logic
+        function getSavedExams() {
+            try { return JSON.parse(localStorage.getItem('savedGovtExams') || '[]'); } catch (e) { return []; }
+        }
+
+        function saveExamsList(list) {
+            localStorage.setItem('savedGovtExams', JSON.stringify(list));
+            updateSavedUI();
+        }
+
+        function toggleSaveExam(btn) {
+            const id = btn.dataset.id;
+            const name = btn.dataset.name;
+            const authority = btn.dataset.authority;
+            let list = getSavedExams();
+            const index = list.findIndex(item => item.id == id);
+            if (index >= 0) {
+                list.splice(index, 1);
+                btn.classList.remove('saved');
+                btn.innerHTML = '⭐ Save Exam';
+            } else {
+                list.push({ id, name, authority });
+                btn.classList.add('saved');
+                btn.innerHTML = '✓ Saved';
+            }
+            saveExamsList(list);
+        }
+
+        function updateSavedUI() {
+            const list = getSavedExams();
+            const badge = document.getElementById('savedCount');
+            if (badge) badge.innerText = list.length;
+            const navBadge = document.getElementById('navSavedCount');
+            if (navBadge) navBadge.innerText = list.length;
+
+            document.querySelectorAll('.btn-save').forEach(btn => {
+                const id = btn.dataset.id;
+                if (list.some(item => item.id == id)) {
+                    btn.classList.add('saved');
+                    btn.innerHTML = '✓ Saved';
+                } else {
+                    btn.classList.remove('saved');
+                    btn.innerHTML = '⭐ Save Exam';
+                }
+            });
+        }
+
+        function openSavedDrawer() {
+            const list = getSavedExams();
+            const container = document.getElementById('savedListContainer');
+            if (list.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 1.8rem;">No saved exams in your shortlist yet. Click "⭐ Save Exam" on any eligible card to add it here!</p>';
+            } else {
+                let html = '<div style="display: flex; flex-direction: column; gap: 10px;">';
+                list.forEach(item => {
+                    html += `
+                        <div style="background: #f8fafc; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong style="color: var(--brand-navy-dark);">${item.name}</strong>
+                                <div style="font-size: 0.82rem; color: var(--text-muted);">${item.authority || 'Govt Authority'}</div>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="removeSavedExam('${item.id}')">Remove</button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+            }
+            document.getElementById('savedExamsModal').classList.add('show');
+        }
+
+        function closeSavedDrawer() {
+            document.getElementById('savedExamsModal').classList.remove('show');
+        }
+
+        function removeSavedExam(id) {
+            let list = getSavedExams().filter(item => item.id != id);
+            saveExamsList(list);
+            openSavedDrawer();
+        }
+
+        function clearAllSavedExams() {
+            saveExamsList([]);
+            openSavedDrawer();
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('examDetailModal');
+            const savedModal = document.getElementById('savedExamsModal');
+            if (event.target === modal) closeExamModal();
+            if (event.target === savedModal) closeSavedDrawer();
+        };
+
+        document.addEventListener('DOMContentLoaded', updateSavedUI);
+    </script>
+
+</body>
+</html>
