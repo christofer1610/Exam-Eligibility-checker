@@ -7,13 +7,8 @@ import java.sql.SQLException;
 
 public class DBConnection {
 
-    private static final String DEFAULT_URL = "jdbc:mysql://localhost:3306/tn_exam_checker?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
-    private static final String DEFAULT_USER = "root";
-    private static final String DEFAULT_PASSWORD = "Root@16102004";
-
     static {
         try {
-            // Explicitly load MySQL JDBC Driver
             Class.forName("com.mysql.cj.jdbc.Driver");
         } catch (ClassNotFoundException e) {
             System.err.println("MySQL JDBC Driver not found: " + e.getMessage());
@@ -22,16 +17,16 @@ public class DBConnection {
     }
 
     /**
-     * Obtains a new database connection using cloud environment variables when present,
-     * falling back to local MySQL settings for development.
+     * Obtains a new database connection strictly from environment variables.
      *
      * Supported environment variables:
      * - DB_URL, DB_USER, DB_PASSWORD (supports jdbc:mysql:// or mysql:// URIs)
-     * - MYSQL_URL (Railway/cloud URI format mysql://user:pass@host:port/db)
-     * - MYSQLHOST, MYSQLPORT, MYSQLDATABASE, MYSQLUSER, MYSQLPASSWORD (Railway MySQL vars)
+     * - MYSQL_URL (URI format mysql://user:pass@host:port/db)
+     * - DB_HOST / MYSQLHOST, DB_PORT / MYSQLPORT, DB_NAME / MYSQLDATABASE,
+     *   DB_USER / MYSQLUSER, DB_PASSWORD / MYSQLPASSWORD
      *
      * @return Connection object
-     * @throws SQLException if a database access error occurs
+     * @throws SQLException if configuration is missing or connection fails
      */
     public static Connection getConnection() throws SQLException {
         String envUrl = firstNonBlank(System.getenv("DB_URL"), System.getenv("MYSQL_URL"));
@@ -40,27 +35,30 @@ public class DBConnection {
 
         if (envUrl != null) {
             if (envUrl.startsWith("jdbc:")) {
-                String user = envUser != null ? envUser : DEFAULT_USER;
-                String password = envPassword != null ? envPassword : DEFAULT_PASSWORD;
-                return DriverManager.getConnection(envUrl, user, password);
+                if (envUser == null) {
+                    throw new SQLException("DB_USER (or MYSQLUSER) must be set when using a JDBC DB_URL.");
+                }
+                return DriverManager.getConnection(envUrl, envUser, envPassword != null ? envPassword : "");
             }
             if (envUrl.startsWith("mysql://")) {
                 return connectFromMysqlUri(envUrl, envUser, envPassword);
             }
+            throw new SQLException("Unsupported DB_URL format. Expected jdbc:mysql:// or mysql:// URI.");
         }
 
-        String mysqlHost = firstNonBlank(System.getenv("MYSQLHOST"), System.getenv("DB_HOST"));
-        if (mysqlHost != null) {
-            String port = firstNonBlank(System.getenv("MYSQLPORT"), System.getenv("DB_PORT"), "3306");
-            String dbName = firstNonBlank(System.getenv("MYSQLDATABASE"), System.getenv("DB_NAME"), "tn_exam_checker");
-            String user = envUser != null ? envUser : DEFAULT_USER;
-            String password = envPassword != null ? envPassword : DEFAULT_PASSWORD;
-            String jdbcUrl = "jdbc:mysql://" + mysqlHost + ":" + port + "/" + dbName
+        String host = firstNonBlank(System.getenv("DB_HOST"), System.getenv("MYSQLHOST"));
+        String dbName = firstNonBlank(System.getenv("DB_NAME"), System.getenv("MYSQLDATABASE"));
+        if (host != null && dbName != null && envUser != null) {
+            String port = firstNonBlank(System.getenv("DB_PORT"), System.getenv("MYSQLPORT"), "3306");
+            String jdbcUrl = "jdbc:mysql://" + host + ":" + port + "/" + dbName
                     + "?allowPublicKeyRetrieval=true&serverTimezone=UTC";
-            return DriverManager.getConnection(jdbcUrl, user, password);
+            return DriverManager.getConnection(jdbcUrl, envUser, envPassword != null ? envPassword : "");
         }
 
-        return DriverManager.getConnection(DEFAULT_URL, DEFAULT_USER, DEFAULT_PASSWORD);
+        throw new SQLException(
+                "Database environment variables not configured. " +
+                "Set DB_URL, DB_USER, and DB_PASSWORD (or MYSQL_URL / MYSQLHOST, MYSQLDATABASE, MYSQLUSER, MYSQLPASSWORD)."
+        );
     }
 
     private static Connection connectFromMysqlUri(String rawUri, String fallbackUser, String fallbackPassword) throws SQLException {
@@ -77,14 +75,17 @@ public class DBConnection {
                     password = parts[1];
                 }
             }
+            if (user == null || uri.getHost() == null || uri.getPath() == null || uri.getPath().length() <= 1) {
+                throw new SQLException("Incomplete MySQL connection URI: host, database name, and user are required.");
+            }
             int port = uri.getPort() > 0 ? uri.getPort() : 3306;
-            String path = uri.getPath() != null && uri.getPath().length() > 1 ? uri.getPath().substring(1) : "tn_exam_checker";
+            String dbName = uri.getPath().substring(1);
             String query = uri.getQuery();
             String params = (query != null && !query.isEmpty())
                     ? query
                     : "allowPublicKeyRetrieval=true&serverTimezone=UTC";
-            String jdbcUrl = "jdbc:mysql://" + uri.getHost() + ":" + port + "/" + path + "?" + params;
-            return DriverManager.getConnection(jdbcUrl, user, password);
+            String jdbcUrl = "jdbc:mysql://" + uri.getHost() + ":" + port + "/" + dbName + "?" + params;
+            return DriverManager.getConnection(jdbcUrl, user, password != null ? password : "");
         } catch (IllegalArgumentException e) {
             throw new SQLException("Invalid MySQL connection URI in environment variables: " + e.getMessage(), e);
         }

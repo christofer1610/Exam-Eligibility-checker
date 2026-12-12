@@ -49,13 +49,15 @@ A full-stack Java web application that helps aspirants check their eligibility a
 
 ### Run Locally
 1. Ensure **Java 17+**, **Maven**, and **MySQL 8.0+** are installed and MySQL is running.
-2. Create/seed the database by importing `database.sql` (or let `DatabaseInitializer` create and seed the tables automatically if the target database exists and is empty).
-3. Configure database credentials if needed using environment variables (`DB_URL`, `DB_USER`, `DB_PASSWORD`).
-4. Start the application:
+2. Create a database (or import `database.sql`; `DatabaseInitializer` will also auto-create tables and seed data if the target database is empty).
+3. Set database environment variables and start the application:
    ```powershell
+   $env:DB_URL="jdbc:mysql://localhost:3306/<your-db-name>?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+   $env:DB_USER="<your-mysql-user>"
+   $env:DB_PASSWORD="<your-mysql-password>"
    mvn spring-boot:run
    ```
-5. Open `http://localhost:8080/` in your browser.
+4. Open `http://localhost:8080/` in your browser.
 
 ### Deploy to Cloud (Railway / Render)
 1. Connect this GitHub repository using `Dockerfile`.
